@@ -1,0 +1,15 @@
+.DS_Store
+**/.DS_Store
+
+**/bin/
+**/obj/
+**/node_modules/
+**/.angular/
+**/dist/
+**/coverage/
+
+api/kinoria.db*
+api/uploads/
+api/appsettings.Development.json
+**/.env
+**/.env.*
