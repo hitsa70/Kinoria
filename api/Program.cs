@@ -55,6 +55,28 @@ using (var s = app.Services.CreateScope())
         });
     }
 
+    if (db.Artworks.Find(5) is null)
+    {
+        db.Artworks.Add(new Kinoria.Api.Models.Artwork
+        {
+            Id = 5,
+            Title = "Poppy in Terracotta",
+            Description = "A bold poppy composition in soft clay, cream and sage fabric.",
+            ImageUrl = "assets/poppy-terracotta.svg"
+        });
+    }
+
+    if (db.Artworks.Find(6) is null)
+    {
+        db.Artworks.Add(new Kinoria.Api.Models.Artwork
+        {
+            Id = 6,
+            Title = "Finch Among Leaves",
+            Description = "A quiet songbird framed by layered indigo and moss-green leaves.",
+            ImageUrl = "assets/finch-among-leaves.svg"
+        });
+    }
+
     db.SaveChanges();
 }
 app.UseStaticFiles();

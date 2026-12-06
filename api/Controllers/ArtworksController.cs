@@ -6,7 +6,8 @@ namespace Kinoria.Api.Controllers;
 [ApiController, Route("api/artworks")]
 public class ArtworksController(AppDb db) : ControllerBase
 {
-    [HttpGet] public async Task<IActionResult> Get() => Ok(await db.Artworks.AsNoTracking().ToListAsync());
+    [HttpGet] public async Task<IActionResult> Get() =>
+        Ok(await db.Artworks.AsNoTracking().OrderBy(a => a.Id).ToListAsync());
 
     [HttpPost("{id}/like")] public Task<IActionResult> Like(int id) => React(id, true);
     [HttpPost("{id}/dislike")] public Task<IActionResult> Dislike(int id) => React(id, false);

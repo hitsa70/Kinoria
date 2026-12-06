@@ -60,6 +60,24 @@ describe('AppComponent', () => {
         price: null,
         likes: 0,
         dislikes: 0
+      },
+      {
+        id: 5,
+        title: 'Poppy in Terracotta',
+        description: 'A bold poppy composition in soft clay, cream and sage fabric.',
+        imageUrl: 'assets/poppy-terracotta.svg',
+        price: null,
+        likes: 0,
+        dislikes: 0
+      },
+      {
+        id: 6,
+        title: 'Finch Among Leaves',
+        description: 'A quiet songbird framed by layered indigo and moss-green leaves.',
+        imageUrl: 'assets/finch-among-leaves.svg',
+        price: null,
+        likes: 0,
+        dislikes: 0
       }
     ]);
     fixture.detectChanges();
@@ -71,11 +89,13 @@ describe('AppComponent', () => {
     expect(compiled.querySelector('.instagram-profile')?.getAttribute('href'))
       .toBe('https://www.instagram.com/_.kinoria._/');
     const productImages = compiled.querySelectorAll<HTMLImageElement>('.image-preview-trigger img');
-    expect(productImages.length).toBe(4);
+    expect(productImages.length).toBe(6);
     expect(productImages[0].getAttribute('src')).toBe('assets/sample1.jpeg');
     expect(productImages[1].getAttribute('src')).toBe('assets/sample2.jpeg');
     expect(productImages[2].getAttribute('src')).toBe('assets/wildflower-reverie.svg');
     expect(productImages[3].getAttribute('src')).toBe('assets/moonlit-heron.svg');
+    expect(productImages[4].getAttribute('src')).toBe('assets/poppy-terracotta.svg');
+    expect(productImages[5].getAttribute('src')).toBe('assets/finch-among-leaves.svg');
     expect(compiled.querySelector('.reaction-dislike')).not.toBeNull();
     expect(fixture.componentInstance.artworks.every(artwork =>
       artwork.images.length === 2 && artwork.images[0] === artwork.images[1]
