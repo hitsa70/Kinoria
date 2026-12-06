@@ -1,20 +1,7 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Component, HostListener, OnDestroy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { FormsModule, NgForm } from '@angular/forms';
-
-interface Artwork {
-  id: number;
-  title: string;
-  description: string;
-  imageUrl: string;
-  images: string[];
-  price: number | null;
-  likes: number;
-  dislikes: number;
-}
-
-type ArtworkRecord = Omit<Artwork, 'images'>;
+import { ARTWORKS, Artwork } from './artworks';
 
 @Component({
     selector: 'app-root',
@@ -22,12 +9,9 @@ type ArtworkRecord = Omit<Artwork, 'images'>;
     templateUrl: './app.component.html',
     styleUrl: './app.component.scss'
 })
-export class AppComponent implements OnInit, OnDestroy {
-  readonly contactEmail = 'hiteshchoudhary70@gmail.com';
-  artworks: Artwork[] = [];
-  selectedFile: File | null = null;
-  canShareSelectedFile = false;
-  fileError = '';
+export class AppComponent implements OnDestroy {
+  readonly contactEmail = 'kinoriacares@gmail.com';
+  artworks: Artwork[] = [...ARTWORKS];
   draftEmailUrl = '';
   inquiry = { name: '', email: '', message: '' };
   inquiryStatus = '';
@@ -36,55 +20,18 @@ export class AppComponent implements OnInit, OnDestroy {
   previewZoom = 1;
   private previousBodyOverflow = '';
 
-  constructor(private http: HttpClient) {}
-
-  ngOnInit(): void {
-    this.loadArtworks();
-  }
-
   get previewArtwork(): Artwork | null {
     return this.previewIndex === null ? null : this.artworks[this.previewIndex] ?? null;
   }
 
   get previewImageUrl(): string {
-    return this.previewArtwork?.images[this.previewImageIndex] ?? this.previewArtwork?.imageUrl ?? '';
+    return this.previewArtwork?.images[this.previewImageIndex] ?? '';
   }
 
   ngOnDestroy(): void {
     if (this.previewIndex !== null) {
       document.body.style.overflow = this.previousBodyOverflow;
     }
-  }
-
-  loadArtworks(): void {
-    this.http.get<ArtworkRecord[]>('/api/artworks').subscribe({
-      next: artworks => this.artworks = artworks.map(artwork => {
-        const imageUrl = this.sampleArtworkImage(artwork.imageUrl);
-        return { ...artwork, imageUrl, images: [imageUrl, imageUrl] };
-      }),
-      error: () => this.artworks = []
-    });
-  }
-
-  private sampleArtworkImage(imageUrl: string): string {
-    if (imageUrl === 'assets/art1.jpg' || imageUrl === 'assets/sample-peony.svg') {
-      return 'assets/sample1.jpeg';
-    }
-    if (imageUrl === 'assets/art2.jpg' || imageUrl === 'assets/sample-garden.svg') {
-      return 'assets/sample2.jpeg';
-    }
-    return imageUrl;
-  }
-
-  react(artwork: Artwork, like: boolean): void {
-    const action = like ? 'like' : 'dislike';
-    this.http.post<{ likes: number; dislikes: number }>(
-      `/api/artworks/${artwork.id}/${action}`,
-      {}
-    ).subscribe(result => {
-      artwork.likes = result.likes;
-      artwork.dislikes = result.dislikes;
-    });
   }
 
   openPreview(artwork: Artwork): void {
@@ -183,40 +130,13 @@ export class AppComponent implements OnInit, OnDestroy {
     this.previewZoom = 1;
   }
 
-  onFileChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
-    this.selectedFile = null;
-    this.canShareSelectedFile = false;
-    this.fileError = '';
-    this.clearDraft();
-
-    if (!file) return;
-
-    const extension = file.name.split('.').pop()?.toLowerCase();
-    if (!extension || !['jpg', 'jpeg', 'png', 'webp', 'pdf'].includes(extension)) {
-      this.fileError = 'Choose a JPG, PNG, WEBP, or PDF file.';
-      input.value = '';
-      return;
-    }
-
-    if (file.size > 10_000_000) {
-      this.fileError = 'The attachment must be 10 MB or smaller.';
-      input.value = '';
-      return;
-    }
-
-    this.selectedFile = file;
-    this.canShareSelectedFile = this.supportsFileSharing(file);
-  }
-
   clearDraft(): void {
     this.draftEmailUrl = '';
     this.inquiryStatus = '';
   }
 
   submitInquiry(inquiryForm: NgForm): void {
-    if (inquiryForm.invalid || this.fileError) {
+    if (inquiryForm.invalid) {
       inquiryForm.form.markAllAsTouched();
       this.inquiryStatus = 'Please correct the highlighted fields.';
       return;
@@ -232,52 +152,16 @@ export class AppComponent implements OnInit, OnDestroy {
       this.inquiry.message.trim()
     ].join('\n');
     const subject = `Kinoria inquiry from ${this.inquiry.name.trim()}`;
-    const fallbackBody = this.selectedFile
-      ? `${body}\n\nSelected file: ${this.selectedFile.name}\nPlease attach this file manually before sending.`
-      : body;
 
-    this.draftEmailUrl = `mailto:${encodeURIComponent(this.contactEmail)}?subject=${encodeURIComponent(
+    this.draftEmailUrl = `mailto:${this.contactEmail}?subject=${encodeURIComponent(
       subject
-    )}&body=${encodeURIComponent(fallbackBody)}`;
-    this.openMailDraft(this.draftEmailUrl, subject, body);
+    )}&body=${encodeURIComponent(body)}`;
+    this.openMailDraft(this.draftEmailUrl);
   }
 
-  supportsFileSharing(file: File): boolean {
-    return typeof navigator.share === 'function'
-      && typeof navigator.canShare === 'function'
-      && navigator.canShare({ files: [file] });
-  }
-
-  openMailDraft(url: string, subject: string, body: string): void {
-    if (this.selectedFile && this.supportsFileSharing(this.selectedFile)) {
-      void this.shareAttachment(this.selectedFile, subject, body, url);
-      return;
-    }
-
-    this.inquiryStatus = this.selectedFile
-      ? 'Your email draft is ready. Attach the selected file manually, then press Send.'
-      : 'Your draft is ready. Review it and press Send in your email app.';
+  openMailDraft(url: string): void {
+    this.inquiryStatus = 'Your draft is ready. Review it and press Send in your email app.';
     this.navigateToMailDraft(url);
-  }
-
-  async shareAttachment(file: File, subject: string, body: string, fallbackUrl: string): Promise<void> {
-    this.inquiryStatus = `Choose your email app in the share sheet and confirm ${this.contactEmail} as the recipient.`;
-    try {
-      await navigator.share({
-        files: [file],
-        title: subject,
-        text: `To: ${this.contactEmail}\n\n${body}`
-      });
-      this.inquiryStatus = 'Sharing finished. Check your email app, confirm the draft, and press Send.';
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') {
-        this.inquiryStatus = 'Sharing was canceled. Use the email draft link below and attach the file manually.';
-        return;
-      }
-
-      this.inquiryStatus = 'File sharing is unavailable. Opening an email draft; attach the file manually.';
-      this.navigateToMailDraft(fallbackUrl);
-    }
   }
 
   navigateToMailDraft(url: string): void {
