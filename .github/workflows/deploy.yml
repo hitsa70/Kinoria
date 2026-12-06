@@ -1,4 +1,4 @@
-name: Deploy static site to Hostinger
+name: Deploy static site to GitHub Pages
 
 on:
   push:
@@ -13,11 +13,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: hostinger-deploy
+  group: github-pages
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -38,53 +38,23 @@ jobs:
         working-directory: web
         run: npm run build
 
-      - name: Validate Hostinger SSH settings
+      - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
-        env:
-          HOSTINGER_SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
-          HOSTINGER_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
-          HOSTINGER_SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
-          HOSTINGER_SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_PRIVATE_KEY }}
-          HOSTINGER_SSH_KNOWN_HOSTS: ${{ secrets.HOSTINGER_SSH_KNOWN_HOSTS }}
-          HOSTINGER_DEPLOY_PATH: ${{ secrets.HOSTINGER_DEPLOY_PATH }}
-        run: |
-          if [ -z "$HOSTINGER_SSH_HOST" ] || [ -z "$HOSTINGER_SSH_PORT" ] ||
-             [ -z "$HOSTINGER_SSH_USER" ] || [ -z "$HOSTINGER_SSH_PRIVATE_KEY" ] ||
-             [ -z "$HOSTINGER_SSH_KNOWN_HOSTS" ] || [ -z "$HOSTINGER_DEPLOY_PATH" ]; then
-            echo "::error::Configure all HOSTINGER_SSH_* and HOSTINGER_DEPLOY_PATH Actions secrets before deploying."
-            exit 1
-          fi
-          case "$HOSTINGER_SSH_PORT" in
-            *[!0-9]*) echo "::error::HOSTINGER_SSH_PORT must be numeric."; exit 1 ;;
-          esac
-          case "$HOSTINGER_DEPLOY_PATH" in
-            /*) ;;
-            *) echo "::error::HOSTINGER_DEPLOY_PATH must be an absolute path."; exit 1 ;;
-          esac
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist/web/browser
 
-      - name: Configure SSH
-        if: github.event_name != 'pull_request'
-        env:
-          HOSTINGER_SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_PRIVATE_KEY }}
-          HOSTINGER_SSH_KNOWN_HOSTS: ${{ secrets.HOSTINGER_SSH_KNOWN_HOSTS }}
-        run: |
-          install -m 700 -d "$HOME/.ssh"
-          printf '%s\n' "$HOSTINGER_SSH_PRIVATE_KEY" > "$HOME/.ssh/id_ed25519"
-          chmod 600 "$HOME/.ssh/id_ed25519"
-          printf '%s\n' "$HOSTINGER_SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
-          chmod 600 "$HOME/.ssh/known_hosts"
-
-      - name: Deploy to Hostinger over SSH
-        if: github.event_name != 'pull_request'
-        env:
-          HOSTINGER_SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
-          HOSTINGER_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
-          HOSTINGER_SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
-          HOSTINGER_DEPLOY_PATH: ${{ secrets.HOSTINGER_DEPLOY_PATH }}
-        run: |
-          scp -r -P "$HOSTINGER_SSH_PORT" \
-            -i "$HOME/.ssh/id_ed25519" \
-            -o BatchMode=yes \
-            -o StrictHostKeyChecking=yes \
-            web/dist/web/browser/* \
-            "$HOSTINGER_SSH_USER@$HOSTINGER_SSH_HOST:$HOSTINGER_DEPLOY_PATH/"
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

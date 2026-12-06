@@ -29,20 +29,17 @@ There is no image-upload form on the website. Add the image file to **`web/src/a
 
 The file path above must match the image's filename and extension exactly. The first image is used in the collection; all listed images appear in the preview. Save both changes, then commit and push to `main` to publish them.
 
-## Hostinger deployment
+## GitHub Pages and custom domain
 
-The GitHub Actions workflow in `.github/workflows/deploy.yml` builds the site on pull requests and deploys to Hostinger over SSH when a commit is pushed to `main` (or when manually started from the Actions tab).
+The public repository uses GitHub Pages for free static hosting. The workflow in `.github/workflows/deploy.yml` builds the site on pull requests and publishes it whenever changes are pushed to `main`.
 
-In Hostinger hPanel, enable SSH access and authorize the public key for a dedicated deployment key. Then add these repository **Actions secrets** in GitHub under **Settings → Secrets and variables → Actions**:
+The custom domain is `kinoria.in`. Keep the Hostinger nameservers and update the domain's DNS zone in Hostinger hPanel:
 
-- `HOSTINGER_SSH_HOST`: SSH hostname from Hostinger hPanel
-- `HOSTINGER_SSH_PORT`: SSH port from Hostinger hPanel
-- `HOSTINGER_SSH_USER`: SSH username from Hostinger hPanel
-- `HOSTINGER_SSH_PRIVATE_KEY`: private half of the deployment key (never commit or send it in chat)
-- `HOSTINGER_SSH_KNOWN_HOSTS`: verified SSH host key entry for the Hostinger server
-- `HOSTINGER_DEPLOY_PATH`: absolute document-root path for `kinoria.in`
+- Set the apex (`@`) A records to `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, and `185.199.111.153`.
+- Set `www` as a CNAME to `hitsa70.github.io`.
+- Remove conflicting parking or old A/AAAA records for these names.
 
-The workflow uploads the production build to `HOSTINGER_DEPLOY_PATH`. Point your domain at the Hostinger hosting account and enable SSL in hPanel; the workflow publishes website files but does not change DNS or SSL settings.
+The repository's GitHub Pages settings should use `kinoria.in` as the custom domain. After DNS propagates and GitHub provisions the certificate, enable **Enforce HTTPS**. DNS changes may take up to 24 hours to propagate.
 
 ## Inquiries
 
