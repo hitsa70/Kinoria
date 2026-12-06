@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <pattern id="weave" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 2h12M2 0v12" fill="none" stroke="#eee9dc" stroke-opacity=".18" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#25394a"/>
+      <stop offset="1" stop-color="#536b71"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="13" flood-color="#17212a" flood-opacity=".32"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="#e4ddcc"/>
+  <rect x="134" y="46" width="532" height="508" rx="3" fill="#4a4134" filter="url(#shadow)"/>
+  <rect x="151" y="63" width="498" height="474" fill="#ddceb1"/>
+  <rect x="166" y="78" width="468" height="444" fill="url(#night)"/>
+  <rect x="166" y="78" width="468" height="444" fill="url(#weave)"/>
+  <circle cx="518" cy="183" r="68" fill="#e6d9a8"/>
+  <circle cx="542" cy="166" r="62" fill="#30495a"/>
+  <path d="M167 391c73-34 130-29 184-5 72 33 151 36 283-17v153H167Z" fill="#344b52"/>
+  <path d="M167 424c85-31 138-18 207 5 84 28 158 24 260-13v106H167Z" fill="#687c6b"/>
+  <path d="M265 520c5-67 17-120 36-160M551 520c-9-62-23-105-45-140M223 520c17-41 27-79 30-120M598 520c-17-48-27-82-30-118" fill="none" stroke="#9ca17c" stroke-linecap="round" stroke-width="10"/>
+  <path d="M300 358c-29-34-64-37-91-12 14 37 45 53 80 38M569 384c28-37 65-42 93-20-10 38-41 57-77 45M243 421c-26-29-56-32-79-11 12 31 39 45 69 32M576 423c27-30 57-34 81-13-11 31-38 46-68 34" fill="#9ea27b"/>
+  <path d="M393 222c-7 36-4 74-20 108-11 24-37 34-57 21-20-14-16-39 4-54 25-18 42-40 48-76 6-34 24-64 45-77" fill="none" stroke="#e9e2cd" stroke-linecap="round" stroke-width="20"/>
+  <path d="M415 204c25 15 45 35 58 61-28 3-56-5-78-24" fill="#e5b46d"/>
+  <path d="M372 329c16 10 34 13 53 8 21-6 39-19 53-37-6 27-17 49-36 67-20 19-44 24-69 14-18-7-31-21-38-40 12-1 25-5 37-12Z" fill="#d8d0bc"/>
+  <path d="M372 329c16 10 34 13 53 8 21-6 39-19 53-37-6 27-17 49-36 67-20 19-44 24-69 14-18-7-31-21-38-40 12-1 25-5 37-12Z" fill="url(#weave)"/>
+  <path d="M388 381l-8 43M420 378l5 47" stroke="#d4ae70" stroke-linecap="round" stroke-width="6"/>
+  <path d="M380 425h-18M425 425h18" stroke="#d4ae70" stroke-linecap="round" stroke-width="5"/>
+  <circle cx="398" cy="250" r="3" fill="#213744"/>
+  <rect x="166" y="78" width="468" height="444" fill="url(#weave)" opacity=".35"/>
+</svg>

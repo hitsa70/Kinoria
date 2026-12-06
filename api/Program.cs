@@ -33,6 +33,28 @@ using (var s = app.Services.CreateScope())
         garden.ImageUrl = "assets/sample2.jpeg";
     }
 
+    if (db.Artworks.Find(3) is null)
+    {
+        db.Artworks.Add(new Kinoria.Api.Models.Artwork
+        {
+            Id = 3,
+            Title = "Wildflower Reverie",
+            Description = "A botanical study in layered petals, soft linen and warm autumn color.",
+            ImageUrl = "assets/wildflower-reverie.svg"
+        });
+    }
+
+    if (db.Artworks.Find(4) is null)
+    {
+        db.Artworks.Add(new Kinoria.Api.Models.Artwork
+        {
+            Id = 4,
+            Title = "Moonlit Heron",
+            Description = "A quiet evening scene in deep indigo, sage and carefully placed fabric shapes.",
+            ImageUrl = "assets/moonlit-heron.svg"
+        });
+    }
+
     db.SaveChanges();
 }
 app.UseStaticFiles();

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterOutlet } from '@angular/router';
 import { FormsModule, NgForm } from '@angular/forms';
@@ -19,7 +19,7 @@ interface Artwork {
     templateUrl: './app.component.html',
     styleUrl: './app.component.scss'
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   readonly contactEmail = 'hiteshchoudhary70@gmail.com';
   artworks: Artwork[] = [];
   selectedFile: File | null = null;
@@ -28,11 +28,24 @@ export class AppComponent implements OnInit {
   draftEmailUrl = '';
   inquiry = { name: '', email: '', message: '' };
   inquiryStatus = '';
+  previewIndex: number | null = null;
+  previewZoom = 1;
+  private previousBodyOverflow = '';
 
   constructor(private http: HttpClient) {}
 
   ngOnInit(): void {
     this.loadArtworks();
+  }
+
+  get previewArtwork(): Artwork | null {
+    return this.previewIndex === null ? null : this.artworks[this.previewIndex] ?? null;
+  }
+
+  ngOnDestroy(): void {
+    if (this.previewIndex !== null) {
+      document.body.style.overflow = this.previousBodyOverflow;
+    }
   }
 
   loadArtworks(): void {
@@ -64,6 +77,82 @@ export class AppComponent implements OnInit {
       artwork.likes = result.likes;
       artwork.dislikes = result.dislikes;
     });
+  }
+
+  openPreview(artwork: Artwork): void {
+    const index = this.artworks.findIndex(item => item.id === artwork.id);
+    if (index < 0) return;
+
+    this.previewIndex = index;
+    this.previewZoom = 1;
+    this.previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+  }
+
+  closePreview(): void {
+    if (this.previewIndex === null) return;
+
+    this.previewIndex = null;
+    this.previewZoom = 1;
+    document.body.style.overflow = this.previousBodyOverflow;
+  }
+
+  selectPreview(index: number): void {
+    if (index < 0 || index >= this.artworks.length) return;
+    this.previewIndex = index;
+    this.previewZoom = 1;
+  }
+
+  previousPreview(): void {
+    this.navigatePreview(-1);
+  }
+
+  nextPreview(): void {
+    this.navigatePreview(1);
+  }
+
+  zoomIn(): void {
+    this.previewZoom = Math.min(3, Number((this.previewZoom + 0.25).toFixed(2)));
+  }
+
+  zoomOut(): void {
+    this.previewZoom = Math.max(1, Number((this.previewZoom - 0.25).toFixed(2)));
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handlePreviewKeyboard(event: KeyboardEvent): void {
+    if (this.previewIndex === null) return;
+
+    switch (event.key) {
+      case 'Escape':
+        this.closePreview();
+        break;
+      case 'ArrowLeft':
+        this.previousPreview();
+        break;
+      case 'ArrowRight':
+        this.nextPreview();
+        break;
+      case '+':
+      case '=':
+        this.zoomIn();
+        break;
+      case '-':
+        this.zoomOut();
+        break;
+      case '0':
+        this.previewZoom = 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+  }
+
+  private navigatePreview(direction: -1 | 1): void {
+    if (this.previewIndex === null || this.artworks.length < 2) return;
+    this.previewIndex = (this.previewIndex + direction + this.artworks.length) % this.artworks.length;
+    this.previewZoom = 1;
   }
 
   onFileChange(event: Event): void {

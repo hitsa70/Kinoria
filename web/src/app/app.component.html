@@ -35,21 +35,36 @@
     <div class="art-grid">
       @for (artwork of artworks; track artwork.id) {
         <article class="art-card">
-          <div class="art-image">
+          <button
+            class="art-image image-preview-trigger"
+            type="button"
+            (click)="openPreview(artwork)"
+            [attr.aria-label]="'Preview ' + artwork.title">
             <img [src]="artwork.imageUrl" [alt]="artwork.title">
             <span class="piece-number">0{{ artwork.id }}</span>
-          </div>
+            <span class="preview-hint" aria-hidden="true">View artwork <span>↗</span></span>
+          </button>
           <div class="art-details">
             <div>
               <h3>{{ artwork.title }}</h3>
               <p>{{ artwork.description }}</p>
             </div>
             <div class="reactions" aria-label="Artwork reactions">
-              <button type="button" (click)="react(artwork, true)" aria-label="Like this artwork">
-                <span>♡</span> {{ artwork.likes }}
+              <button
+                class="reaction-button reaction-like"
+                type="button"
+                (click)="react(artwork, true)"
+                [attr.aria-label]="'Like ' + artwork.title + ' (' + artwork.likes + ' likes)'">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10h4Zm0 10h10.2a2 2 0 0 0 1.96-1.6l1.5-7.5A2 2 0 0 0 18.7 8H14l.7-3.1A2.4 2.4 0 0 0 12.35 2L7 10v10Z"/></svg>
+                <span>{{ artwork.likes }}</span>
               </button>
-              <button type="button" (click)="react(artwork, false)" aria-label="Dislike this artwork">
-                <span>♢</span> {{ artwork.dislikes }}
+              <button
+                class="reaction-button reaction-dislike"
+                type="button"
+                (click)="react(artwork, false)"
+                [attr.aria-label]="'Dislike ' + artwork.title + ' (' + artwork.dislikes + ' dislikes)'">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3h4v11h-4Zm0-10H6.8a2 2 0 0 0-1.96 1.6l-1.5 7.5A2 2 0 0 0 5.3 15H10l-.7 3.1A2.4 2.4 0 0 0 11.65 21L17 13V4Z"/></svg>
+                <span>{{ artwork.dislikes }}</span>
               </button>
             </div>
           </div>
@@ -200,6 +215,67 @@
     </form>
   </section>
 </main>
+
+@if (previewArtwork; as preview) {
+  <div class="image-viewer" (click)="closePreview()">
+    <div
+      class="image-viewer-dialog"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'Artwork preview: ' + preview.title"
+      (click)="$event.stopPropagation()">
+      <button class="viewer-close" type="button" aria-label="Close preview" (click)="closePreview()">×</button>
+      <div class="viewer-stage">
+        <button
+          class="viewer-arrow"
+          type="button"
+          aria-label="Previous artwork"
+          (click)="previousPreview()">
+          ‹
+        </button>
+        <div class="viewer-image-scroll">
+          <img
+            class="viewer-image"
+            [src]="preview.imageUrl"
+            [alt]="preview.title"
+            [style.transform]="'scale(' + previewZoom + ')'">
+        </div>
+        <button
+          class="viewer-arrow"
+          type="button"
+          aria-label="Next artwork"
+          (click)="nextPreview()">
+          ›
+        </button>
+      </div>
+      <div class="viewer-caption">
+        <div>
+          <p class="eyebrow">0{{ preview.id }} / 0{{ artworks.length }}</p>
+          <h2>{{ preview.title }}</h2>
+          <p>{{ preview.description }}</p>
+        </div>
+        <div class="zoom-controls" aria-label="Image zoom controls">
+          <button type="button" aria-label="Zoom out" [disabled]="previewZoom <= 1" (click)="zoomOut()">−</button>
+          <span aria-live="polite">{{ previewZoom * 100 }}%</span>
+          <button type="button" aria-label="Zoom in" [disabled]="previewZoom >= 3" (click)="zoomIn()">+</button>
+        </div>
+      </div>
+      <div class="viewer-thumbnails" aria-label="Choose an artwork">
+        @for (artwork of artworks; track artwork.id; let index = $index) {
+          <button
+            type="button"
+            [class.selected]="index === previewIndex"
+            [attr.aria-label]="'Show ' + artwork.title"
+            [attr.aria-current]="index === previewIndex ? 'true' : null"
+            (click)="selectPreview(index)">
+            <img [src]="artwork.imageUrl" [alt]="artwork.title">
+          </button>
+        }
+      </div>
+      <p class="viewer-help">Use ← → to browse · + / − to zoom · Esc to close</p>
+    </div>
+  </div>
+}
 
 <footer>
   <img src="assets/kinora.jpg" alt="Kinoria">

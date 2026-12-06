@@ -9,5 +9,7 @@ public class AppDb(DbContextOptions<AppDb> o) : DbContext(o)
     protected override void OnModelCreating(ModelBuilder m) =>
         m.Entity<Artwork>().HasData(
             new Artwork { Id = 1, Title = "Peacock in Jewel Tones", Description = "Framed Kinusaiga art with layered fabric and peacock detail", ImageUrl = "assets/sample1.jpeg" },
-            new Artwork { Id = 2, Title = "Elephant & Lotus", Description = "Handcrafted framed textile art with lotus blossoms", ImageUrl = "assets/sample2.jpeg" });
+            new Artwork { Id = 2, Title = "Elephant & Lotus", Description = "Handcrafted framed textile art with lotus blossoms", ImageUrl = "assets/sample2.jpeg" },
+            new Artwork { Id = 3, Title = "Wildflower Reverie", Description = "A botanical study in layered petals, soft linen and warm autumn color.", ImageUrl = "assets/wildflower-reverie.svg" },
+            new Artwork { Id = 4, Title = "Moonlit Heron", Description = "A quiet evening scene in deep indigo, sage and carefully placed fabric shapes.", ImageUrl = "assets/moonlit-heron.svg" });
 }

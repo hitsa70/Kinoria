@@ -42,6 +42,24 @@ describe('AppComponent', () => {
         price: null,
         likes: 0,
         dislikes: 0
+      },
+      {
+        id: 3,
+        title: 'Wildflower Reverie',
+        description: 'A botanical study in layered petals, soft linen and warm autumn color.',
+        imageUrl: 'assets/wildflower-reverie.svg',
+        price: null,
+        likes: 0,
+        dislikes: 0
+      },
+      {
+        id: 4,
+        title: 'Moonlit Heron',
+        description: 'A quiet evening scene in deep indigo, sage and carefully placed fabric shapes.',
+        imageUrl: 'assets/moonlit-heron.svg',
+        price: null,
+        likes: 0,
+        dislikes: 0
       }
     ]);
     fixture.detectChanges();
@@ -52,9 +70,50 @@ describe('AppComponent', () => {
       .toBe('https://www.instagram.com/_.kinoria._/');
     expect(compiled.querySelector('.instagram-profile')?.getAttribute('href'))
       .toBe('https://www.instagram.com/_.kinoria._/');
-    const productImages = compiled.querySelectorAll<HTMLImageElement>('.art-image img');
+    const productImages = compiled.querySelectorAll<HTMLImageElement>('.image-preview-trigger img');
+    expect(productImages.length).toBe(4);
     expect(productImages[0].getAttribute('src')).toBe('assets/sample1.jpeg');
     expect(productImages[1].getAttribute('src')).toBe('assets/sample2.jpeg');
+    expect(productImages[2].getAttribute('src')).toBe('assets/wildflower-reverie.svg');
+    expect(productImages[3].getAttribute('src')).toBe('assets/moonlit-heron.svg');
+    expect(compiled.querySelector('.reaction-dislike')).not.toBeNull();
+  });
+
+  it('opens the image viewer, navigates artworks, and zooms accessibly', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/artworks').flush([
+      { id: 1, title: 'First artwork', description: 'First piece', imageUrl: 'assets/sample1.jpeg', price: null, likes: 0, dislikes: 0 },
+      { id: 2, title: 'Second artwork', description: 'Second piece', imageUrl: 'assets/sample2.jpeg', price: null, likes: 0, dislikes: 0 },
+      { id: 3, title: 'Third artwork', description: 'Third piece', imageUrl: 'assets/wildflower-reverie.svg', price: null, likes: 0, dislikes: 0 }
+    ]);
+    fixture.detectChanges();
+
+    const app = fixture.componentInstance;
+    const compiled = fixture.nativeElement as HTMLElement;
+    compiled.querySelector<HTMLButtonElement>('.image-preview-trigger')?.click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('[role="dialog"]')?.textContent).toContain('First artwork');
+    expect(document.body.style.overflow).toBe('hidden');
+
+    compiled.querySelector<HTMLButtonElement>('[aria-label="Zoom in"]')?.click();
+    fixture.detectChanges();
+    expect(app.previewZoom).toBe(1.25);
+    expect(compiled.querySelector('.zoom-controls')?.textContent).toContain('125%');
+
+    compiled.querySelector<HTMLButtonElement>('[aria-label="Next artwork"]')?.click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('[role="dialog"]')?.textContent).toContain('Second artwork');
+    expect(app.previewZoom).toBe(1);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    fixture.detectChanges();
+    expect(compiled.querySelector('[role="dialog"]')?.textContent).toContain('Third artwork');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(compiled.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.body.style.overflow).toBe('');
   });
 
   it('shows field errors without sending an incomplete inquiry', async () => {
