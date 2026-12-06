@@ -31,15 +31,18 @@ The file path above must match the image's filename and extension exactly. The f
 
 ## Hostinger deployment
 
-The GitHub Actions workflow in `.github/workflows/deploy.yml` builds the site and uploads it to Hostinger over FTPS whenever a commit is pushed to `main` (or when manually started from the Actions tab).
+The GitHub Actions workflow in `.github/workflows/deploy.yml` builds the site on pull requests and deploys to Hostinger over SSH when a commit is pushed to `main` (or when manually started from the Actions tab).
 
-Add these repository **Actions secrets** in GitHub under **Settings → Secrets and variables → Actions**:
+In Hostinger hPanel, enable SSH access and authorize the public key for a dedicated deployment key. Then add these repository **Actions secrets** in GitHub under **Settings → Secrets and variables → Actions**:
 
-- `HOSTINGER_FTP_SERVER`: the FTP server hostname from Hostinger
-- `HOSTINGER_FTP_USERNAME`: the FTP account username
-- `HOSTINGER_FTP_PASSWORD`: the FTP account password
+- `HOSTINGER_SSH_HOST`: SSH hostname from Hostinger hPanel
+- `HOSTINGER_SSH_PORT`: SSH port from Hostinger hPanel
+- `HOSTINGER_SSH_USER`: SSH username from Hostinger hPanel
+- `HOSTINGER_SSH_PRIVATE_KEY`: private half of the deployment key (never commit or send it in chat)
+- `HOSTINGER_SSH_KNOWN_HOSTS`: verified SSH host key entry for the Hostinger server
+- `HOSTINGER_DEPLOY_PATH`: absolute document-root path for `kinoria.in`
 
-The workflow deploys to `/public_html/`. If your Hostinger account uses a different document-root directory, update `server-dir` in the workflow. Point your domain at the Hostinger hosting account; the GitHub workflow publishes the site files but does not change DNS settings.
+The workflow uploads the production build to `HOSTINGER_DEPLOY_PATH`. Point your domain at the Hostinger hosting account and enable SSL in hPanel; the workflow publishes website files but does not change DNS or SSL settings.
 
 ## Inquiries
 
