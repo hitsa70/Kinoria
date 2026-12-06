@@ -221,9 +221,6 @@ button:focus-visible {
   }
 
   .art-details {
-    display: flex;
-    justify-content: space-between;
-    gap: 20px;
     padding: 18px 2px;
   }
 
@@ -234,66 +231,6 @@ button:focus-visible {
   }
 
   p { margin: 0; color: #77796d; font-size: 13px; }
-}
-
-.reactions {
-  display: flex;
-  gap: 7px;
-
-  .reaction-button {
-    display: inline-flex;
-    min-width: 64px;
-    height: 40px;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 0 11px;
-    border: 1px solid rgba(31, 33, 26, 0.16);
-    border-radius: 999px;
-    background: transparent;
-    color: #77796d;
-    font-size: 12px;
-    cursor: pointer;
-    transition: color 180ms ease, background 180ms ease, border-color 180ms ease, transform 180ms ease;
-
-    svg {
-      width: 15px;
-      height: 15px;
-      fill: none;
-      stroke: currentColor;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-width: 1.6;
-      transition: fill 180ms ease, transform 180ms ease;
-    }
-
-    &:hover { transform: translateY(-2px); }
-    &:active { transform: translateY(0) scale(0.96); }
-  }
-
-  .reaction-like:hover {
-    border-color: var(--sage);
-    background: rgba(111, 121, 98, 0.1);
-    color: var(--sage);
-  }
-
-  .reaction-like:hover svg { fill: rgba(111, 121, 98, 0.2); }
-
-  .reaction-dislike {
-    border-color: rgba(151, 92, 76, 0.26);
-    color: #936c60;
-  }
-
-  .reaction-dislike:hover {
-    border-color: #9c6254;
-    background: rgba(156, 98, 84, 0.1);
-    color: #9c6254;
-  }
-
-  .reaction-dislike:hover svg {
-    fill: rgba(156, 98, 84, 0.16);
-    transform: translateY(1px);
-  }
 }
 
 .image-viewer {
@@ -640,57 +577,6 @@ button:focus-visible {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 28px;
-  }
-
-  .file-field input {
-    border: 0;
-    padding: 8px 0;
-    color: #d9d5c8;
-    cursor: pointer;
-  }
-
-  .file-field > span small {
-    display: block;
-    margin-top: 6px;
-    color: #b7b9ac;
-    font-size: 10px;
-    letter-spacing: 0.04em;
-    text-transform: none;
-  }
-
-  .attachment-note {
-    display: block;
-    margin-top: 9px;
-    color: #d9d5c8;
-    font-size: 11px;
-    line-height: 1.5;
-  }
-
-  .file-field input::file-selector-button {
-    margin-right: 14px;
-    padding: 12px 18px;
-    border: 1px solid #c0ad79;
-    border-radius: 2px;
-    background: #263029;
-    color: #c0ad79;
-    font: inherit;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background 160ms ease, border-color 160ms ease;
-  }
-
-  .file-field input:hover::file-selector-button {
-    border-color: #c0ad79;
-    background: #c0ad79;
-    color: #263029;
-  }
-
-  .file-field input:focus-visible {
-    outline: 2px solid #c0ad79;
-    outline-offset: 4px;
   }
 
   .submit {

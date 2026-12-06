@@ -40,7 +40,7 @@
             type="button"
             (click)="openPreview(artwork)"
             [attr.aria-label]="'Preview ' + artwork.title">
-            <img [src]="artwork.imageUrl" [alt]="artwork.title">
+            <img [src]="artwork.images[0]" [alt]="artwork.title">
             <span class="piece-number">0{{ artwork.id }}</span>
             <span class="preview-hint" aria-hidden="true">View artwork <span>↗</span></span>
           </button>
@@ -48,24 +48,6 @@
             <div>
               <h3>{{ artwork.title }}</h3>
               <p>{{ artwork.description }}</p>
-            </div>
-            <div class="reactions" aria-label="Artwork reactions">
-              <button
-                class="reaction-button reaction-like"
-                type="button"
-                (click)="react(artwork, true)"
-                [attr.aria-label]="'Like ' + artwork.title + ' (' + artwork.likes + ' likes)'">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10h4Zm0 10h10.2a2 2 0 0 0 1.96-1.6l1.5-7.5A2 2 0 0 0 18.7 8H14l.7-3.1A2.4 2.4 0 0 0 12.35 2L7 10v10Z"/></svg>
-                <span>{{ artwork.likes }}</span>
-              </button>
-              <button
-                class="reaction-button reaction-dislike"
-                type="button"
-                (click)="react(artwork, false)"
-                [attr.aria-label]="'Dislike ' + artwork.title + ' (' + artwork.dislikes + ' dislikes)'">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3h4v11h-4Zm0-10H6.8a2 2 0 0 0-1.96 1.6l-1.5 7.5A2 2 0 0 0 5.3 15H10l-.7 3.1A2.4 2.4 0 0 0 11.65 21L17 13V4Z"/></svg>
-                <span>{{ artwork.dislikes }}</span>
-              </button>
             </div>
           </div>
         </article>
@@ -113,7 +95,7 @@
   <section class="inquiry" id="inquiry">
     <div class="inquiry-heading">
       <p class="eyebrow">BEGIN A CONVERSATION</p>
-      <h2>Acquisitions &amp;<br><em>commissions</em></h2>
+      <h2>Contact us<br><em>to enquire</em></h2>
     </div>
     <form (ngSubmit)="submitInquiry(inquiryForm)" #inquiryForm="ngForm" novalidate>
       <div class="field-row">
@@ -179,26 +161,6 @@
               Please tell me a little about your inquiry.
             } @else if (messageField.errors?.['maxlength']) {
               Your message must be 2,000 characters or fewer.
-            }
-          </small>
-        }
-      </label>
-      <label class="file-field">
-        <span>Reference file <small>optional · JPG, PNG, WEBP or PDF · up to 10 MB</small></span>
-        <input
-          name="file"
-          type="file"
-          accept=".jpg,.jpeg,.png,.webp,.pdf"
-          (change)="onFileChange($event)">
-        @if (fileError) {
-          <small class="field-error" role="alert">{{ fileError }}</small>
-        }
-        @if (selectedFile) {
-          <small class="attachment-note">
-            @if (canShareSelectedFile) {
-              Your device can share this file. Choose your email app and confirm the recipient before sending.
-            } @else {
-              This browser cannot add files to an email draft. Attach the selected file manually before sending.
             }
           </small>
         }
