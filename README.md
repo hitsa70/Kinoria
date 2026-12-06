@@ -1,4 +1,5 @@
 # Kinoria — Kinusaiga Art
+ https://kinoria.in/
 
 Kinoria is the portfolio of Rutuja Pawale, a Kinusaiga artist creating handcrafted textile compositions. The site is a static Angular website: the gallery and images are included in the repository, and inquiries open a draft in the visitor's email app addressed to **kinoriacares@gmail.com**. There is no database, API, or server-side email service.
 
