@@ -77,6 +77,9 @@ describe('AppComponent', () => {
     expect(productImages[2].getAttribute('src')).toBe('assets/wildflower-reverie.svg');
     expect(productImages[3].getAttribute('src')).toBe('assets/moonlit-heron.svg');
     expect(compiled.querySelector('.reaction-dislike')).not.toBeNull();
+    expect(fixture.componentInstance.artworks.every(artwork =>
+      artwork.images.length === 2 && artwork.images[0] === artwork.images[1]
+    )).toBeTrue();
   });
 
   it('opens the image viewer, navigates artworks, and zooms accessibly', async () => {
@@ -101,14 +104,29 @@ describe('AppComponent', () => {
     expect(app.previewZoom).toBe(1.25);
     expect(compiled.querySelector('.zoom-controls')?.textContent).toContain('125%');
 
-    compiled.querySelector<HTMLButtonElement>('[aria-label="Next artwork"]')?.click();
+    compiled.querySelector<HTMLButtonElement>('[aria-label="Next image or product"]')?.click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('[role="dialog"]')?.textContent).toContain('First artwork');
+    expect(app.previewIndex).toBe(0);
+    expect(app.previewImageIndex).toBe(1);
+    expect(compiled.querySelectorAll('.viewer-thumbnails button').length).toBe(2);
+
+    compiled.querySelector<HTMLButtonElement>('[aria-label="Next image or product"]')?.click();
     fixture.detectChanges();
     expect(compiled.querySelector('[role="dialog"]')?.textContent).toContain('Second artwork');
+    expect(app.previewIndex).toBe(1);
+    expect(app.previewImageIndex).toBe(0);
     expect(app.previewZoom).toBe(1);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     fixture.detectChanges();
+    expect(compiled.querySelector('[role="dialog"]')?.textContent).toContain('Second artwork');
+    expect(app.previewImageIndex).toBe(1);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    fixture.detectChanges();
     expect(compiled.querySelector('[role="dialog"]')?.textContent).toContain('Third artwork');
+    expect(app.previewImageIndex).toBe(0);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     fixture.detectChanges();

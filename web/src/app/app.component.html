@@ -229,28 +229,31 @@
         <button
           class="viewer-arrow"
           type="button"
-          aria-label="Previous artwork"
+          aria-label="Previous image or product"
           (click)="previousPreview()">
           ‹
         </button>
         <div class="viewer-image-scroll">
           <img
             class="viewer-image"
-            [src]="preview.imageUrl"
-            [alt]="preview.title"
+            [src]="previewImageUrl"
+            [alt]="preview.title + ' — image ' + (previewImageIndex + 1)"
             [style.transform]="'scale(' + previewZoom + ')'">
         </div>
         <button
           class="viewer-arrow"
           type="button"
-          aria-label="Next artwork"
+          aria-label="Next image or product"
           (click)="nextPreview()">
           ›
         </button>
       </div>
       <div class="viewer-caption">
         <div>
-          <p class="eyebrow">0{{ preview.id }} / 0{{ artworks.length }}</p>
+          <p class="eyebrow">
+            Artwork {{ (previewIndex ?? 0) + 1 }} of {{ artworks.length }}
+            · Image {{ previewImageIndex + 1 }} of {{ preview.images.length }}
+          </p>
           <h2>{{ preview.title }}</h2>
           <p>{{ preview.description }}</p>
         </div>
@@ -260,19 +263,19 @@
           <button type="button" aria-label="Zoom in" [disabled]="previewZoom >= 3" (click)="zoomIn()">+</button>
         </div>
       </div>
-      <div class="viewer-thumbnails" aria-label="Choose an artwork">
-        @for (artwork of artworks; track artwork.id; let index = $index) {
+      <div class="viewer-thumbnails" [attr.aria-label]="'Images of ' + preview.title">
+        @for (image of preview.images; track $index; let imageIndex = $index) {
           <button
             type="button"
-            [class.selected]="index === previewIndex"
-            [attr.aria-label]="'Show ' + artwork.title"
-            [attr.aria-current]="index === previewIndex ? 'true' : null"
-            (click)="selectPreview(index)">
-            <img [src]="artwork.imageUrl" [alt]="artwork.title">
+            [class.selected]="imageIndex === previewImageIndex"
+            [attr.aria-label]="'Show image ' + (imageIndex + 1) + ' of ' + preview.images.length + ' for ' + preview.title"
+            [attr.aria-current]="imageIndex === previewImageIndex ? 'true' : null"
+            (click)="selectPreviewImage(imageIndex)">
+            <img [src]="image" [alt]="preview.title + ' — image ' + (imageIndex + 1)">
           </button>
         }
       </div>
-      <p class="viewer-help">Use ← → to browse · + / − to zoom · Esc to close</p>
+      <p class="viewer-help">Use ← → to browse images and products · + / − to zoom · Esc to close</p>
     </div>
   </div>
 }

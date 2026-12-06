@@ -8,10 +8,13 @@ interface Artwork {
   title: string;
   description: string;
   imageUrl: string;
+  images: string[];
   price: number | null;
   likes: number;
   dislikes: number;
 }
+
+type ArtworkRecord = Omit<Artwork, 'images'>;
 
 @Component({
     selector: 'app-root',
@@ -29,6 +32,7 @@ export class AppComponent implements OnInit, OnDestroy {
   inquiry = { name: '', email: '', message: '' };
   inquiryStatus = '';
   previewIndex: number | null = null;
+  previewImageIndex = 0;
   previewZoom = 1;
   private previousBodyOverflow = '';
 
@@ -42,6 +46,10 @@ export class AppComponent implements OnInit, OnDestroy {
     return this.previewIndex === null ? null : this.artworks[this.previewIndex] ?? null;
   }
 
+  get previewImageUrl(): string {
+    return this.previewArtwork?.images[this.previewImageIndex] ?? this.previewArtwork?.imageUrl ?? '';
+  }
+
   ngOnDestroy(): void {
     if (this.previewIndex !== null) {
       document.body.style.overflow = this.previousBodyOverflow;
@@ -49,11 +57,11 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   loadArtworks(): void {
-    this.http.get<Artwork[]>('/api/artworks').subscribe({
-      next: artworks => this.artworks = artworks.map(artwork => ({
-        ...artwork,
-        imageUrl: this.sampleArtworkImage(artwork.imageUrl)
-      })),
+    this.http.get<ArtworkRecord[]>('/api/artworks').subscribe({
+      next: artworks => this.artworks = artworks.map(artwork => {
+        const imageUrl = this.sampleArtworkImage(artwork.imageUrl);
+        return { ...artwork, imageUrl, images: [imageUrl, imageUrl] };
+      }),
       error: () => this.artworks = []
     });
   }
@@ -84,6 +92,7 @@ export class AppComponent implements OnInit, OnDestroy {
     if (index < 0) return;
 
     this.previewIndex = index;
+    this.previewImageIndex = 0;
     this.previewZoom = 1;
     this.previousBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -93,13 +102,14 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.previewIndex === null) return;
 
     this.previewIndex = null;
+    this.previewImageIndex = 0;
     this.previewZoom = 1;
     document.body.style.overflow = this.previousBodyOverflow;
   }
 
-  selectPreview(index: number): void {
-    if (index < 0 || index >= this.artworks.length) return;
-    this.previewIndex = index;
+  selectPreviewImage(index: number): void {
+    if (index < 0 || index >= (this.previewArtwork?.images.length ?? 0)) return;
+    this.previewImageIndex = index;
     this.previewZoom = 1;
   }
 
@@ -150,8 +160,24 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private navigatePreview(direction: -1 | 1): void {
-    if (this.previewIndex === null || this.artworks.length < 2) return;
-    this.previewIndex = (this.previewIndex + direction + this.artworks.length) % this.artworks.length;
+    if (this.previewIndex === null || this.artworks.length === 0) return;
+
+    const currentArtwork = this.previewArtwork;
+    if (!currentArtwork) return;
+    const imageCount = currentArtwork.images.length;
+
+    if (direction === 1 && this.previewImageIndex + 1 < imageCount) {
+      this.previewImageIndex++;
+    } else if (direction === -1 && this.previewImageIndex > 0) {
+      this.previewImageIndex--;
+    } else {
+      this.previewIndex = (this.previewIndex + direction + this.artworks.length) % this.artworks.length;
+      const nextImageCount = this.previewArtwork?.images.length ?? 0;
+      this.previewImageIndex = direction === 1
+        ? 0
+        : Math.max(0, nextImageCount - 1);
+    }
+
     this.previewZoom = 1;
   }
 
