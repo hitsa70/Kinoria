@@ -263,16 +263,18 @@
           <button type="button" aria-label="Zoom in" [disabled]="previewZoom >= 3" (click)="zoomIn()">+</button>
         </div>
       </div>
-      <div class="viewer-thumbnails" [attr.aria-label]="'Images of ' + preview.title">
-        @for (image of preview.images; track $index; let imageIndex = $index) {
-          <button
-            type="button"
-            [class.selected]="imageIndex === previewImageIndex"
-            [attr.aria-label]="'Show image ' + (imageIndex + 1) + ' of ' + preview.images.length + ' for ' + preview.title"
-            [attr.aria-current]="imageIndex === previewImageIndex ? 'true' : null"
-            (click)="selectPreviewImage(imageIndex)">
-            <img [src]="image" [alt]="preview.title + ' — image ' + (imageIndex + 1)">
-          </button>
+      <div class="viewer-thumbnails" aria-label="Images of all products">
+        @for (artwork of artworks; track artwork.id; let artworkIndex = $index) {
+          @for (image of artwork.images; track $index; let imageIndex = $index) {
+            <button
+              type="button"
+              [class.selected]="artworkIndex === previewIndex && imageIndex === previewImageIndex"
+              [attr.aria-label]="'Show image ' + (imageIndex + 1) + ' of ' + artwork.images.length + ' for ' + artwork.title"
+              [attr.aria-current]="artworkIndex === previewIndex && imageIndex === previewImageIndex ? 'true' : null"
+              (click)="selectPreviewImage(artworkIndex, imageIndex)">
+              <img [src]="image" [alt]="artwork.title + ' — image ' + (imageIndex + 1)">
+            </button>
+          }
         }
       </div>
       <p class="viewer-help">Use ← → to browse images and products · + / − to zoom · Esc to close</p>

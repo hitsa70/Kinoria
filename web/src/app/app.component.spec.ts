@@ -109,7 +109,7 @@ describe('AppComponent', () => {
     expect(compiled.querySelector('[role="dialog"]')?.textContent).toContain('First artwork');
     expect(app.previewIndex).toBe(0);
     expect(app.previewImageIndex).toBe(1);
-    expect(compiled.querySelectorAll('.viewer-thumbnails button').length).toBe(2);
+    expect(compiled.querySelectorAll('.viewer-thumbnails button').length).toBe(6);
 
     compiled.querySelector<HTMLButtonElement>('[aria-label="Next image or product"]')?.click();
     fixture.detectChanges();
@@ -118,15 +118,22 @@ describe('AppComponent', () => {
     expect(app.previewImageIndex).toBe(0);
     expect(app.previewZoom).toBe(1);
 
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    compiled.querySelectorAll<HTMLButtonElement>('.viewer-thumbnails button')[3].click();
     fixture.detectChanges();
-    expect(compiled.querySelector('[role="dialog"]')?.textContent).toContain('Second artwork');
+    expect(app.previewIndex).toBe(1);
     expect(app.previewImageIndex).toBe(1);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     fixture.detectChanges();
     expect(compiled.querySelector('[role="dialog"]')?.textContent).toContain('Third artwork');
+    expect(app.previewIndex).toBe(2);
     expect(app.previewImageIndex).toBe(0);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    fixture.detectChanges();
+    expect(compiled.querySelector('[role="dialog"]')?.textContent).toContain('Second artwork');
+    expect(app.previewIndex).toBe(1);
+    expect(app.previewImageIndex).toBe(1);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     fixture.detectChanges();

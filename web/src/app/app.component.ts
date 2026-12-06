@@ -107,9 +107,11 @@ export class AppComponent implements OnInit, OnDestroy {
     document.body.style.overflow = this.previousBodyOverflow;
   }
 
-  selectPreviewImage(index: number): void {
-    if (index < 0 || index >= (this.previewArtwork?.images.length ?? 0)) return;
-    this.previewImageIndex = index;
+  selectPreviewImage(artworkIndex: number, imageIndex: number): void {
+    const artwork = this.artworks[artworkIndex];
+    if (!artwork || imageIndex < 0 || imageIndex >= artwork.images.length) return;
+    this.previewIndex = artworkIndex;
+    this.previewImageIndex = imageIndex;
     this.previewZoom = 1;
   }
 
