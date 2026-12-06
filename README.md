@@ -29,17 +29,6 @@ There is no image-upload form on the website. Add the image file to **`web/src/a
 
 The file path above must match the image's filename and extension exactly. The first image is used in the collection; all listed images appear in the preview. Save both changes, then commit and push to `main` to publish them.
 
-## GitHub Pages and custom domain
-
-The public repository uses GitHub Pages for free static hosting. The workflow in `.github/workflows/deploy.yml` builds the site on pull requests and publishes it whenever changes are pushed to `main`.
-
-The custom domain is `kinoria.in`. Keep the Hostinger nameservers and update the domain's DNS zone in Hostinger hPanel:
-
-- Set the apex (`@`) A records to `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, and `185.199.111.153`.
-- Set `www` as a CNAME to `hitsa70.github.io`.
-- Remove conflicting parking or old A/AAAA records for these names.
-
-The repository's GitHub Pages settings should use `kinoria.in` as the custom domain. After DNS propagates and GitHub provisions the certificate, enable **Enforce HTTPS**. DNS changes may take up to 24 hours to propagate.
 
 ## Inquiries
 
