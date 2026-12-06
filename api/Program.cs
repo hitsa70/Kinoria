@@ -33,6 +33,50 @@ using (var s = app.Services.CreateScope())
         garden.ImageUrl = "assets/sample2.jpeg";
     }
 
+    if (db.Artworks.Find(3) is null)
+    {
+        db.Artworks.Add(new Kinoria.Api.Models.Artwork
+        {
+            Id = 3,
+            Title = "Wildflower Reverie",
+            Description = "A botanical study in layered petals, soft linen and warm autumn color.",
+            ImageUrl = "assets/wildflower-reverie.svg"
+        });
+    }
+
+    if (db.Artworks.Find(4) is null)
+    {
+        db.Artworks.Add(new Kinoria.Api.Models.Artwork
+        {
+            Id = 4,
+            Title = "Moonlit Heron",
+            Description = "A quiet evening scene in deep indigo, sage and carefully placed fabric shapes.",
+            ImageUrl = "assets/moonlit-heron.svg"
+        });
+    }
+
+    if (db.Artworks.Find(5) is null)
+    {
+        db.Artworks.Add(new Kinoria.Api.Models.Artwork
+        {
+            Id = 5,
+            Title = "Poppy in Terracotta",
+            Description = "A bold poppy composition in soft clay, cream and sage fabric.",
+            ImageUrl = "assets/poppy-terracotta.svg"
+        });
+    }
+
+    if (db.Artworks.Find(6) is null)
+    {
+        db.Artworks.Add(new Kinoria.Api.Models.Artwork
+        {
+            Id = 6,
+            Title = "Finch Among Leaves",
+            Description = "A quiet songbird framed by layered indigo and moss-green leaves.",
+            ImageUrl = "assets/finch-among-leaves.svg"
+        });
+    }
+
     db.SaveChanges();
 }
 app.UseStaticFiles();
